@@ -113,8 +113,8 @@ public class ToolRestController extends CourselistController {
    public ResponseEntity<ReturnState> handleCanvasOAuth2Failure(Exception exception) {
       // Canvas access was revoked (or the token became otherwise unusable) after the page already
       // loaded and consent was verified in CourselistController.list(). There is deliberately no
-      // fallback to the admin token here - the React frontend reacts to this 401 by reloading the
-      // top-level page, which re-runs the consent gate in list() and re-triggers the breakout flow if
+      // fallback to the admin token here - the React frontend reacts to this 401 by re-loading /list
+      // in its own iframe, which re-runs the consent gate in list() and re-triggers the breakout flow if
       // needed.
       log.warn("Canvas OAuth2 authorization failed mid-session", exception);
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ReturnState(null, null));

@@ -57,14 +57,18 @@ class App extends React.Component {
 //        })
 
         // If Canvas access is revoked mid-session, /app/* calls start returning 401 (see
-        // ToolRestController#handleCanvasOAuth2Failure). Reload the top-level page so the LTI
-        // launch's consent gate (CourselistController#list) re-runs and re-triggers the Canvas OAuth2
-        // breakout flow if needed - there is no in-page recovery from this state.
+        // ToolRestController#handleCanvasOAuth2Failure). Re-load /list in this frame so the consent
+        // gate (CourselistController#list) re-runs and renders the Canvas OAuth2 breakout page if
+        // needed - there is no in-page recovery from this state.
+        // Must NOT touch window.top here: the tool runs in a cross-origin Canvas iframe, and reading
+        // window.top.location.reload throws "SecurityError: Blocked a frame ... from accessing a
+        // cross-origin frame". Navigating this frame only needs our own origin. replace() (not
+        // reload()) so we never re-submit an LTI launch POST and don't add a history entry.
         axios.interceptors.response.use(
             response => response,
             error => {
                 if (error.response && error.response.status === 401) {
-                    window.top.location.reload();
+                    window.location.replace('/app/list');
                     return new Promise(() => {});
                 }
                 return Promise.reject(error);
